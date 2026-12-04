@@ -406,7 +406,7 @@ class BaseLevel:
             try:
                 chunk = self.get_chunk(src_cx, src_cz, dimension)
             except ChunkDoesNotExist:
-                chunk = self.create_chunk(dst_cx, dst_cz, dimension)
+                chunk = self.create_chunk(src_cx, src_cz, dimension)
             except ChunkLoadError:
                 log.error(f"Error loading chunk\n{traceback.format_exc()}")
                 continue
