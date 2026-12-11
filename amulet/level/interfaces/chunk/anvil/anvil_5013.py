@@ -14,7 +14,7 @@ class Anvil5013Interface(ParentInterface):
 
     @staticmethod
     def minor_is_valid(key: int):
-        return 5013 <= key <= 5100
+        return 5013 <= key <= 5115
 
 
 export = Anvil5013Interface
