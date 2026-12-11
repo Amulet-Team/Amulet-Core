@@ -21,7 +21,7 @@ class Anvil5116Interface(ParentInterface):
     Biomes are now 16x16x16 per sub-chunk
     Status -> status
 
-    The updator moves the 4x biome array
+    The updator moves the 4x biome array to noise_biomes and updates status.
     """
 
     Status: ChunkPathType = (
