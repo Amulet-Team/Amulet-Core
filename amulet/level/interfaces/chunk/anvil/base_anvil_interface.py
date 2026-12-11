@@ -39,10 +39,10 @@ if TYPE_CHECKING:
 
 ChunkDataType = Dict[str, NamedTag]
 
-ChunkPathType = Tuple[
+ChunkPathType = tuple[
     str,  # The layer name
-    Sequence[Tuple[Union[str, int], Type[AbstractBaseTag]]],
-    Type[AbstractBaseTag],
+    Sequence[tuple[str | int, Type[AbstractBaseTag]]],
+    Type[AbstractBaseTag] | AbstractBaseTag | None,
 ]
 
 
@@ -153,7 +153,7 @@ class BaseAnvilInterface(Interface, BaseDecoderEncoder):
     def get_translator(
         self,
         max_world_version: VersionIdentifierType,
-        data: ChunkDataType = None,
+        data: ChunkDataType | None = None,
     ) -> Tuple["Translator", int]:
         if data is None:
             key = max_world_version
@@ -171,11 +171,7 @@ class BaseAnvilInterface(Interface, BaseDecoderEncoder):
     def get_layer_obj(
         self,
         obj: ChunkDataType,
-        data: Tuple[
-            str,
-            Sequence[Tuple[Union[str, int], Type[AbstractBaseTag]]],
-            Union[None, AnyNBT, Type[AbstractBaseTag]],
-        ],
+        data: ChunkPathType,
         *,
         pop_last=False,
     ) -> Any:
