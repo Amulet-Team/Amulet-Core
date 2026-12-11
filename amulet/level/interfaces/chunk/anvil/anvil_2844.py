@@ -10,6 +10,7 @@ from amulet_nbt import (
     LongTag,
     LongArrayTag,
     StringTag,
+    AnyNBT,
 )
 
 from amulet.api.chunk import Chunk
@@ -115,6 +116,29 @@ class Anvil2844Interface(ParentInterface):
     def _decode_biome_palette(palette: ListTag) -> list[BiomeType]:
         return [entry.py_data for entry in palette]
 
+    def _decode_biome_array(
+        self, data: AnyNBT | None, palette_size: int
+    ) -> numpy.ndarray:
+        if data is None:
+            # case 1: palette contains one value and data does not exist (undefined zero array)
+            # TODO: in the new biome system just leave this as the number
+            return numpy.zeros((4, 4, 4), numpy.uint32)
+        elif isinstance(data, LongArrayTag):
+            # case 2: palette contains values and data is an index array
+            return numpy.transpose(
+                decode_long_array(
+                    data.np_array,
+                    4**3,
+                    max(1, (palette_size - 1).bit_length()),
+                    dense=self.LongArrayDense,
+                )
+                .astype(numpy.uint32)
+                .reshape((4, 4, 4)),
+                (2, 0, 1),
+            )
+        else:
+            raise TypeError("Expected LongArrayTag or None")
+
     def _decode_biome_section(
         self, section: CompoundTag
     ) -> Optional[Tuple[numpy.ndarray, list]]:
@@ -123,23 +147,7 @@ class Anvil2844Interface(ParentInterface):
             section_palette = self._decode_biome_palette(biomes.pop("palette"))
             assert section_palette, "Biome palette cannot be empty"
             data = biomes.pop("data", None)
-            if data is None:
-                # case 1: palette contains one value and data does not exist (undefined zero array)
-                # TODO: in the new biome system just leave this as the number
-                arr = numpy.zeros((4, 4, 4), numpy.uint32)
-            else:
-                # case 2: palette contains values and data is an index array
-                arr = numpy.transpose(
-                    decode_long_array(
-                        data.np_array,
-                        4**3,
-                        max(1, (len(section_palette) - 1).bit_length()),
-                        dense=self.LongArrayDense,
-                    )
-                    .astype(numpy.uint32)
-                    .reshape((4, 4, 4)),
-                    (2, 0, 1),
-                )
+            arr = self._decode_biome_array(data, len(section_palette))
             return arr, section_palette
         else:
             return None
