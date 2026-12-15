@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from typing import Any
 from copy import copy, deepcopy
 from enum import IntEnum
 
@@ -235,7 +236,9 @@ class Biomes:
     def __setstate__(self, array: tuple[Biomes2DArray | Biomes3D | None]) -> None:
         self._array = array[0]
 
-    def __getattr__(self, item):
+    def __getattr__(self, item: str) -> Any:
+        if item == "__deepcopy__":
+            raise AttributeError
         return getattr(self._get_active(), item)
 
     def __contains__(self, item):
