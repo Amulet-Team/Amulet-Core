@@ -128,9 +128,8 @@ class BoundedPartial3DArray(BasePartial3DArray):
             for sy, slices, relative_slices in self._iter_slices(self.slices_tuple):
                 if sy in self._sections:
                     out[relative_slices] = self._sections[sy][slices] == value
-        elif (
-            isinstance(value, (numpy.ndarray, BoundedPartial3DArray))
-            and (
+        elif isinstance(value, (numpy.ndarray, BoundedPartial3DArray)) and (
+            (
                 numpy.issubdtype(value.dtype, numpy.integer)
                 and numpy.issubdtype(self.dtype, numpy.integer)
             )
@@ -425,9 +424,8 @@ class BoundedPartial3DArray(BasePartial3DArray):
                         elif value != self.default_value:
                             self._parent_array.create_section(sy)
                             self._sections[sy][slices] = value
-                elif (
-                    isinstance(value, (numpy.ndarray, BoundedPartial3DArray))
-                    and (
+                elif isinstance(value, (numpy.ndarray, BoundedPartial3DArray)) and (
+                    (
                         numpy.issubdtype(value.dtype, numpy.integer)
                         and numpy.issubdtype(self.dtype, numpy.integer)
                     )
