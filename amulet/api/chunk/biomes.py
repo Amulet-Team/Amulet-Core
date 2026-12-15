@@ -17,7 +17,7 @@ Biomes3DSectionArray = numpy.typing.NDArray[numpy.uint32]
 
 
 def _resize_nearest(
-    src: numpy.typing.ArrayLike, new_shape: tuple[int, ...], fill_value: int = 0
+    src: numpy.ndarray, new_shape: tuple[int, ...], fill_value: int = 0
 ) -> numpy.ndarray:
     """
     Nearest-neighbour resize of an N-D array using only NumPy.
