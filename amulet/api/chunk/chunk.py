@@ -64,7 +64,7 @@ class Chunk(Changeable):
             self._cz,
             self._changed_time,
             {sy: self.blocks.get_sub_chunk(sy) for sy in self.blocks.sub_chunks},
-            self.biomes.to_raw(),
+            self.biomes,
             self._entities.data,
             tuple(self._block_entities.data.values()),
             self._status.value,
@@ -102,7 +102,7 @@ class Chunk(Changeable):
             self._native_version,
         ) = chunk_data[3:]
 
-        self._biomes = Biomes.from_raw(*biomes)
+        self._biomes = biomes
 
         self._changed_time = chunk_data[2]
         self._block_palette = block_palette
