@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-import numpy
-import numpy.typing
 from copy import copy, deepcopy
 from enum import IntEnum
+
+import numpy
+import numpy.typing
 
 
 from amulet.api.partial_3d_array import UnboundedPartial3DArray
