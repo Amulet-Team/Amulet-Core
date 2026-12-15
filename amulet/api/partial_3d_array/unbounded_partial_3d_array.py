@@ -45,7 +45,7 @@ class UnboundedPartial3DArray(BasePartial3DArray):
             default_value,
             section_shape,
             (0, None, 0),
-            (section_shape[0], None, section_shape[0]),
+            (section_shape[0], None, section_shape[2]),
             (1, 1, 1),
             sections=sections,
         )
