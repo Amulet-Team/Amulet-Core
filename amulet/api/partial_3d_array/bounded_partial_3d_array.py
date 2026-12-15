@@ -473,7 +473,7 @@ class BoundedPartial3DArray(BasePartial3DArray):
                     true_count = numpy.count_nonzero(item)
                     if true_count != value.size:
                         raise ValueError(
-                            f"There are more True values ({true_count}) in the item array than there are values in the value array ({value.size})."
+                            f"The number of True values ({true_count}) in the item array does not match the size of the value array ({value.size})."
                         )
 
                     for slices_x, relative_slices_x in zip(
@@ -513,9 +513,9 @@ class BoundedPartial3DArray(BasePartial3DArray):
                 )  # TODO
             else:
                 raise ValueError(
-                    f"{item.__class__.__name__}({item}) is not a supported input for __getitem__"
+                    f"{item.__class__.__name__}({item}) is not a supported input for __setitem__"
                 )
         else:
             raise KeyError(
-                f"{item.__class__.__name__}({item}) is not a supported input for __getitem__"
+                f"{item.__class__.__name__}({item}) is not a supported input for __setitem__"
             )

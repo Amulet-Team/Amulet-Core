@@ -58,7 +58,7 @@ class BasePartial3DArray(ABC):
                     )
                 if section.dtype != self._dtype:
                     raise ValueError(
-                        f"The given dtype does not match the arrays given. Expected {self._default_value}, got {section.dtype}"
+                        f"The given dtype does not match the arrays given. Expected {self._dtype}, got {section.dtype}"
                     )
 
         elif isinstance(parent_array, BasePartial3DArray):
@@ -73,7 +73,7 @@ class BasePartial3DArray(ABC):
 
         else:
             raise Exception(
-                f"{parent_array.__class__.__name__}({parent_array}) is not a valid input type for parent_array"
+                f"{type(parent_array).__name__}({parent_array}) is not a valid input type for parent_array"
             )
 
     @property
