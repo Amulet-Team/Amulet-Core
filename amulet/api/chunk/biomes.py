@@ -10,10 +10,10 @@ import numpy.typing
 from amulet.api.partial_3d_array import UnboundedPartial3DArray
 
 # A 16x16 2D numpy array
-Biomes2DArray = numpy.ndarray
+Biomes2DArray = numpy.typing.NDArray[numpy.uint32]
 
 # An X*Y*Z section array
-Biomes3DSectionArray = numpy.ndarray
+Biomes3DSectionArray = numpy.typing.NDArray[numpy.uint32]
 
 
 def _resize_nearest(
