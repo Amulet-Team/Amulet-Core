@@ -193,7 +193,9 @@ class Biomes:
             self._array = numpy.zeros((16, 16), numpy.uint32)
         elif isinstance(self._array, Biomes3D):
             # convert from 3D
-            self._array = _resize_nearest(self._array[:, 0, :], (16, 16))
+            self._array = _resize_nearest(
+                numpy.asarray(self._array[:, 0, :])[:, 0, :], (16, 16)
+            )
 
     def convert_to_3d(self, section_shape: tuple[int, int, int] = (4, 4, 4)):
         """
@@ -207,7 +209,7 @@ class Biomes:
             self._array = Biomes3D({}, section_shape)
         elif isinstance(self._array, numpy.ndarray):
             # convert from 2D
-            section = _resize_nearest(self._array, section_shape)
+            section = _resize_nearest(self._array.reshape((16, 1, 16)), section_shape)
             self._array = Biomes3D({cy: section for cy in range(-4, 20)}, section_shape)
         elif (
             isinstance(self._array, Biomes3D)
