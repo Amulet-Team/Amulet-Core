@@ -180,6 +180,8 @@ class Biomes:
                 return BiomesShape.Shape3D
             else:
                 return BiomesShape.Shape3DOther
+        else:
+            raise RuntimeError
 
     def convert_to_2d(self):
         """
