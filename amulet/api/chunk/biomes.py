@@ -121,7 +121,7 @@ class Biomes:
     """
     Biomes is a class used to store a 2D biome array and/or 3D biome array and facilitate switching between them.
 
-    There are three states biomes can be in.
+    There are four states biomes can be in.
 
     The first is a blank state where no biomes are defined. This is used when a chunk is partially generated and the biomes array has not be created.
 
