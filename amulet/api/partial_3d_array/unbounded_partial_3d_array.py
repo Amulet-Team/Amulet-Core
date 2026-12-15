@@ -76,8 +76,10 @@ class UnboundedPartial3DArray(BasePartial3DArray):
         )
 
     def has_section(self, sy: int) -> bool:
-        """Check if the array for a given section exists.
-        :param cy: The section y index
+        """
+        Check if the array for a given section exists.
+
+        :param sy: The section y index
         :return: True if the array exists, False otherwise
         """
         return sy in self._sections
