@@ -223,6 +223,12 @@ class Biomes:
     def copy(self) -> Biomes:
         return copy(self)
 
+    def __getstate__(self) -> tuple[Biomes2DArray | Biomes3D | None]:
+        return (self._array,)
+
+    def __setstate__(self, array: tuple[Biomes2DArray | Biomes3D | None]) -> None:
+        self._array = array[0]
+
     def __getattr__(self, item):
         return getattr(self._get_active(), item)
 
