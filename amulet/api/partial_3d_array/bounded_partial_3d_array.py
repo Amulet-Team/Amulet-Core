@@ -53,9 +53,9 @@ class BoundedPartial3DArray(BasePartial3DArray):
         dtype: DtypeType,
         default_value: Union[int, bool],
         section_shape: Tuple[int, int, int],
-        start: Tuple[Optional[int], int, Optional[int]],
-        stop: Tuple[Optional[int], int, Optional[int]],
-        step: Tuple[Optional[int], Optional[int], Optional[int]],
+        start: Tuple[int, int, int],
+        stop: Tuple[int, int, int],
+        step: Tuple[int, int, int],
         parent_array: UnboundedPartial3DArray,
     ):
         """
