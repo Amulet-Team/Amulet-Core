@@ -52,11 +52,8 @@ def _resize_nearest(
         return src.copy()
 
     # For each axis, map every output index to a source index.
-    # Integer arithmetic (pixel-centre sampling): floor((2i+1) * s / (2n)).
-    # Always lands in [0, s-1], so no clamping is needed and there are no
-    # float rounding issues.
     idx = [
-        ((2 * numpy.arange(n, dtype=numpy.int64) + 1) * s) // (2 * n)
+        numpy.linspace(0, s, n, endpoint=False, dtype=numpy.uint32)
         for s, n in zip(src.shape, new_shape)
     ]
     return src[numpy.ix_(*idx)]
