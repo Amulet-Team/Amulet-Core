@@ -93,7 +93,9 @@ class Biomes3D(UnboundedPartial3DArray):
             raise Exception(
                 f"input_array must be dict[int, Biomes3DSectionArray] | Biomes3D | None, got {input_array}"
             )
-        input_array = {key: _resize_nearest(arr, section_shape) for key, arr in input_array.items()}
+        input_array = {
+            key: _resize_nearest(arr, section_shape) for key, arr in input_array.items()
+        }
         super().__init__(numpy.uint32, 0, section_shape, (0, 16), sections=input_array)
 
 
