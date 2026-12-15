@@ -167,7 +167,7 @@ class Biomes:
 
         :attr:`BiomesShape.Shape2D` when the data is a 2D (16, 16) numpy array.
 
-        :attr:`BiomesShape.Shape3D` when the data is a 3D (4, inf, 4) :class:`Biome3D` array made of sections of size 4x4x4.
+        :attr:`BiomesShape.Shape3D` when the data is a 3D (4, inf, 4) :class:`Biomes3D` array made of sections of size 4x4x4.
 
         :attr:`BiomesShape.Shape3DOther` when the data is a 3D with a section shape not equal to 4x4x4.
         """
@@ -203,7 +203,7 @@ class Biomes:
 
         If it was in the Null state it will be initialised with the first entry in the :class:`~amulet.api.registry.biome_manager.BiomeManager`.
 
-        In this mode this class will behave like the :class:`Biome3D` class.
+        In this mode this class will behave like the :class:`Biomes3D` class.
         """
         if self._array is None:
             self._array = Biomes3D({}, section_shape)
