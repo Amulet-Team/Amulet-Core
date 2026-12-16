@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Tuple, Dict, List, Union, Iterable, Optional, TYPE_CHECKING, Any
 import struct
-import logging
 
 import numpy
 from amulet_nbt import (
@@ -43,8 +42,6 @@ if TYPE_CHECKING:
     from amulet.api.entity import Entity
     from amulet.api.chunk.blocks import Blocks
     from amulet.api.wrapper import Translator
-
-log = logging.getLogger(__name__)
 
 
 class BaseLevelDBInterface(Interface):
