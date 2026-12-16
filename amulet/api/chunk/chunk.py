@@ -93,7 +93,7 @@ class Chunk(Changeable):
         self = cls(*chunk_data[:2])
         (
             self.blocks,
-            biomes,
+            self._biomes,
             self.entities,
             self.block_entities,
             self.status,
@@ -101,8 +101,6 @@ class Chunk(Changeable):
             self._native_entities,
             self._native_version,
         ) = chunk_data[3:]
-
-        self._biomes = biomes
 
         self._changed_time = chunk_data[2]
         self._block_palette = block_palette
