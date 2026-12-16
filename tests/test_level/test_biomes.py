@@ -62,7 +62,10 @@ class BiomeTestCase(unittest.TestCase):
         biomes.convert_to_3d((16, 16, 16))
         numpy.testing.assert_array_equal(
             biomes[:, :, :],
-            numpy.kron(numpy.swapaxes(numpy.arange(4 * 64 * 4).reshape((64, 4, 4)), 0, 1), numpy.ones((4, 4, 4))),
+            numpy.kron(
+                numpy.swapaxes(numpy.arange(4 * 64 * 4).reshape((64, 4, 4)), 0, 1),
+                numpy.ones((4, 4, 4)),
+            ),
         )
 
         # Convert to 2D and check it is converted correctly.
