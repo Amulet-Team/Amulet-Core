@@ -16,6 +16,7 @@ from amulet_nbt import (
 )
 
 from amulet.api.chunk import Chunk
+from amulet.api.chunk.biomes import Biomes3D
 from amulet.api.registry import BiomeManager
 from amulet.api.data_types import AnyNDArray, BiomeType
 from amulet.utils.world_utils import (
@@ -170,8 +171,7 @@ class Anvil2844Interface(ParentInterface):
                 )
                 biomes[cy] = lut[arr].astype(numpy.uint32)
 
-        chunk.biomes.convert_to_3d(self.BiomesSectionShape)
-        chunk.biomes = biomes
+        chunk.biomes = Biomes3D(biomes, self.BiomesSectionShape)
         chunk.biome_palette = palette
 
     def _decode_block_ticks(

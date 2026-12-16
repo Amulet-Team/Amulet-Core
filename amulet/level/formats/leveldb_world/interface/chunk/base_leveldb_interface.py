@@ -20,6 +20,7 @@ from amulet_nbt import (
 import amulet
 from amulet.api.block import Block
 from amulet.api.chunk import Chunk, StatusFormats
+from amulet.api.chunk.biomes import Biomes3D
 
 from amulet.utils.numpy_helpers import brute_sort_objects
 from amulet.utils.world_utils import fast_unique, from_nibble_array
@@ -181,7 +182,7 @@ class BaseLevelDBInterface(Interface):
                 chunk_data[b"+"], bounds[0] >> 4
             )
             chunk.misc["height"] = height
-            chunk.biomes = biome
+            chunk.biomes = Biomes3D(biome, (16, 16, 16))
         elif b"\x2d" in chunk_data:
             d2d = chunk_data[b"\x2d"]
             height, biome = (
