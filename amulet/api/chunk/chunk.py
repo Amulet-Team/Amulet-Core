@@ -317,7 +317,7 @@ class Chunk(Changeable):
                 )
                 if self.biomes.dimension == BiomesShape.Shape2D:
                     self.biomes = biome_lut[self.biomes]
-                elif self.biomes.dimension == BiomesShape.Shape3D:
+                elif self.biomes.dimension in (BiomesShape.Shape3D, BiomesShape.Shape3DOther):
                     self.biomes = {
                         sy: biome_lut[self.biomes.get_section(sy)]
                         for sy in self.biomes.sections

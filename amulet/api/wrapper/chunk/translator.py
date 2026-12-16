@@ -527,7 +527,7 @@ class Translator:
             chunk._biome_palette = BiomeManager(
                 [version.biome.unpack(biome) for biome in biome_int_palette]
             )
-        elif chunk.biomes.dimension == BiomesShape.Shape3D:
+        elif chunk.biomes.dimension in (BiomesShape.Shape3D, BiomesShape.Shape3DOther):
             biomes = {}
             palette = []
             palette_length = 0
@@ -598,7 +598,7 @@ class Translator:
         )
         if chunk.biomes.dimension == BiomesShape.Shape2D:
             chunk.biomes = biome_palette[chunk.biomes]
-        elif chunk.biomes.dimension == BiomesShape.Shape3D:
+        elif chunk.biomes.dimension in (BiomesShape.Shape3D, BiomesShape.Shape3DOther):
             chunk.biomes = {
                 sy: biome_palette[chunk.biomes.get_section(sy)]
                 for sy in chunk.biomes.sections
