@@ -21,9 +21,9 @@ class BasePartial3DArray(ABC):
         dtype: DtypeType,
         default_value: Union[int, bool],
         section_shape: Tuple[int, int, int],
-        start: Tuple[Optional[int], Optional[int], Optional[int]],
-        stop: Tuple[Optional[int], Optional[int], Optional[int]],
-        step: Tuple[Optional[int], Optional[int], Optional[int]],
+        start: Tuple[int, Optional[int], int],
+        stop: Tuple[int, Optional[int], int],
+        step: Tuple[int, int, int],
         parent_array: Optional["UnboundedPartial3DArray"] = None,
         sections: Optional[Dict[int, numpy.ndarray]] = None,
     ):
@@ -58,7 +58,7 @@ class BasePartial3DArray(ABC):
                     )
                 if section.dtype != self._dtype:
                     raise ValueError(
-                        f"The given dtype does not match the arrays given. Expected {self._default_value}, got {section.dtype}"
+                        f"The given dtype does not match the arrays given. Expected {self._dtype}, got {section.dtype}"
                     )
 
         elif isinstance(parent_array, BasePartial3DArray):
@@ -73,7 +73,7 @@ class BasePartial3DArray(ABC):
 
         else:
             raise Exception(
-                f"{parent_array.__class__.__name__}({parent_array}) is not a valid input type for parent_array"
+                f"{type(parent_array).__name__}({parent_array}) is not a valid input type for parent_array"
             )
 
     @property
@@ -82,7 +82,7 @@ class BasePartial3DArray(ABC):
         return self._start_x
 
     @property
-    def start_y(self) -> Optional[int]:
+    def start_y(self) -> int | None:
         """The minimum y value of the slice within the original array. Read Only"""
         return self._start_y
 
@@ -92,7 +92,7 @@ class BasePartial3DArray(ABC):
         return self._start_z
 
     @property
-    def start(self) -> Tuple[int, int, int]:
+    def start(self) -> Tuple[int, int | None, int]:
         """The minimum x, y and z of the slice within the original array. Read Only"""
         return self.start_x, self.start_y, self.start_z
 
@@ -102,7 +102,7 @@ class BasePartial3DArray(ABC):
         return self._stop_x
 
     @property
-    def stop_y(self) -> Optional[int]:
+    def stop_y(self) -> int | None:
         """The maximum y value of the slice within the original array. Read Only"""
         return self._stop_y
 
@@ -112,7 +112,7 @@ class BasePartial3DArray(ABC):
         return self._stop_z
 
     @property
-    def stop(self) -> Tuple[int, int, int]:
+    def stop(self) -> Tuple[int, int | None, int]:
         """The maximum x value of the slice within the original array. Read Only"""
         return self.stop_x, self.stop_y, self.stop_z
 

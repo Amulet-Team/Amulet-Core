@@ -1,7 +1,9 @@
 import unittest
+import copy
+import pickle
+
 import numpy
 import numpy.testing
-import copy
 
 from amulet.api.chunk.biomes import Biomes, BiomesShape
 
@@ -56,6 +58,16 @@ class BiomeTestCase(unittest.TestCase):
             numpy.swapaxes(numpy.arange(4 * 64 * 4).reshape((64, 4, 4)), 0, 1),
         )
 
+        # Convert to 3D 16x
+        biomes.convert_to_3d((16, 16, 16))
+        numpy.testing.assert_array_equal(
+            biomes[:, :, :],
+            numpy.kron(
+                numpy.swapaxes(numpy.arange(4 * 64 * 4).reshape((64, 4, 4)), 0, 1),
+                numpy.ones((4, 4, 4)),
+            ),
+        )
+
         # Convert to 2D and check it is converted correctly.
         biomes.convert_to_2d()
         self.assertIs(biomes.dimension, BiomesShape.Shape2D)
@@ -65,16 +77,24 @@ class BiomeTestCase(unittest.TestCase):
             arr, numpy.kron(numpy.arange(4 * 4).reshape((4, 4)), numpy.ones((4, 4)))
         )
 
-    def test_copy(self):
-        biomes = Biomes()
-        self.assertIsInstance(biomes, Biomes)
+    def test_copy_pickle(self):
+        def test(obj: Biomes) -> None:
+            self.assertIsInstance(obj, Biomes)
+            obj_copy = copy.copy(obj)
+            self.assertIsInstance(obj_copy, Biomes)
+            obj_deepcopy = copy.deepcopy(obj)
+            self.assertIsInstance(obj_deepcopy, Biomes)
+            obj_pickle = pickle.loads(pickle.dumps(obj))
+            self.assertIsInstance(obj_pickle, Biomes)
 
-        self.assertIsInstance(copy.deepcopy(biomes), Biomes)
+        biomes = Biomes()
+        test(biomes)
 
         biomes.convert_to_2d()
-        self.assertIsInstance(biomes.copy(), Biomes)
-        self.assertIsInstance(copy.deepcopy(biomes), Biomes)
+        test(biomes)
 
         biomes.convert_to_3d()
-        self.assertIsInstance(biomes.copy(), Biomes)
-        self.assertIsInstance(copy.deepcopy(biomes), Biomes)
+        test(biomes)
+
+        biomes.convert_to_3d((16, 16, 16))
+        test(biomes)
