@@ -322,10 +322,13 @@ class Chunk(Changeable):
                     BiomesShape.Shape3D,
                     BiomesShape.Shape3DOther,
                 ):
-                    self.biomes = {
-                        sy: biome_lut[self.biomes.get_section(sy)]
-                        for sy in self.biomes.sections
-                    }
+                    self.biomes = Biomes3D(
+                        {
+                            sy: biome_lut[self.biomes.get_section(sy)]
+                            for sy in self.biomes.sections
+                        },
+                        self.biomes.section_shape,
+                    )
 
             self.__biome_palette = new_biome_palette
 

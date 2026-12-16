@@ -13,6 +13,7 @@ from amulet.api.block import Block
 from amulet.api.block_entity import BlockEntity
 from amulet.api.entity import Entity
 from amulet.api.chunk import Chunk, BiomesShape
+from amulet.api.chunk.biomes import Biomes3D
 from amulet.api.data_types import (
     AnyNDArray,
     BlockNDArray,
@@ -549,7 +550,7 @@ class Translator:
                 for sy in biomes:
                     biomes[sy] = lut[biomes[sy]]
 
-                chunk.biomes = biomes
+                chunk.biomes = Biomes3D(biomes, chunk.biomes.section_shape)
                 chunk._biome_palette = BiomeManager(
                     numpy.vectorize(version.biome.unpack)(chunk_palette)
                 )
@@ -599,8 +600,11 @@ class Translator:
         if chunk.biomes.dimension == BiomesShape.Shape2D:
             chunk.biomes = biome_palette[chunk.biomes]
         elif chunk.biomes.dimension in (BiomesShape.Shape3D, BiomesShape.Shape3DOther):
-            chunk.biomes = {
-                sy: biome_palette[chunk.biomes.get_section(sy)]
-                for sy in chunk.biomes.sections
-            }
+            chunk.biomes = Biomes3D(
+                {
+                    sy: biome_palette[chunk.biomes.get_section(sy)]
+                    for sy in chunk.biomes.sections
+                },
+                chunk.biomes.section_shape,
+            )
         chunk._biome_palette = BiomeManager()
