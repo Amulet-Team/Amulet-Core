@@ -135,7 +135,9 @@ class Biomes:
 
     def __init__(
         self,
-        array: Biomes | Biomes2DArray | Biomes3D | dict[int, Biomes3DSectionArray] | None = None,
+        array: (
+            Biomes | Biomes2DArray | Biomes3D | dict[int, Biomes3DSectionArray] | None
+        ) = None,
     ):
         """
         Construct a new instance of :class:`Biomes`

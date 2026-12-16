@@ -260,7 +260,9 @@ class Chunk(Changeable):
         return self._biomes
 
     @biomes.setter
-    def biomes(self, value: Biomes | numpy.ndarray | dict[int, numpy.ndarray] | Biomes3D):
+    def biomes(
+        self, value: Biomes | numpy.ndarray | dict[int, numpy.ndarray] | Biomes3D
+    ):
         self._biomes = Biomes(value)
 
     @property
@@ -316,7 +318,10 @@ class Chunk(Changeable):
                 )
                 if self.biomes.dimension == BiomesShape.Shape2D:
                     self.biomes = biome_lut[self.biomes]
-                elif self.biomes.dimension in (BiomesShape.Shape3D, BiomesShape.Shape3DOther):
+                elif self.biomes.dimension in (
+                    BiomesShape.Shape3D,
+                    BiomesShape.Shape3DOther,
+                ):
                     self.biomes = {
                         sy: biome_lut[self.biomes.get_section(sy)]
                         for sy in self.biomes.sections
