@@ -135,13 +135,15 @@ class Biomes:
 
     def __init__(
         self,
-        array: Biomes2DArray | Biomes3D | dict[int, Biomes3DSectionArray] | None = None,
+        array: Biomes | Biomes2DArray | Biomes3D | dict[int, Biomes3DSectionArray] | None = None,
     ):
         """
         Construct a new instance of :class:`Biomes`
 
         :param array: The array to initialise with. Can be None or not defined to have the empty state.
         """
+        if isinstance(array, Biomes):
+            array = array._array
         if array is None:
             self._array = None
         elif isinstance(array, numpy.ndarray):
@@ -151,7 +153,7 @@ class Biomes:
         elif isinstance(array, dict):
             self._array = Biomes3D(array, (4, 4, 4))
         elif isinstance(array, Biomes3D):
-            self._array = array
+            self._array = deepcopy(array)
         else:
             raise TypeError
 

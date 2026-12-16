@@ -16,6 +16,7 @@ from amulet.api.chunk import (
     BlockEntityDict,
     EntityList,
 )
+from amulet.api.chunk.biomes import Biomes3D
 from amulet.api.entity import Entity
 from amulet.api.data_types import ChunkCoordinates, VersionIdentifierType
 from amulet.api.history.changeable import Changeable
@@ -259,7 +260,7 @@ class Chunk(Changeable):
         return self._biomes
 
     @biomes.setter
-    def biomes(self, value: Union[Biomes, Dict[int, numpy.ndarray]]):
+    def biomes(self, value: Biomes | numpy.ndarray | dict[int, numpy.ndarray] | Biomes3D):
         self._biomes = Biomes(value)
 
     @property
