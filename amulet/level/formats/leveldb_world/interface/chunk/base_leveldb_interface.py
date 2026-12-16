@@ -698,6 +698,7 @@ class BaseLevelDBInterface(Interface):
                 compressed=False,
                 count=palette_len,
                 little_endian=True,
+                string_decoder=utf8_escape_decoder,
                 read_context=read_context,
             )
             data = data[read_context.offset :]
