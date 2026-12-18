@@ -1,3 +1,6 @@
+from enum import IntEnum
+
+
 class BlendingHeights:
     """The height values to blend new terrain to."""
 
@@ -20,15 +23,33 @@ class BlendingHeights:
         self.nnw: float = 64.0
 
 
+class BlendingNeighbours(IntEnum):
+    """
+    A bit-field tracking if a neighbour chunk exists.
+    If the bit is set, the game won't blend in that direction.
+    """
+
+    North = 1
+    NorthEast = 2
+    East = 4
+    SouthEast = 8
+    South = 16
+    SouthWest = 32
+    West = 64
+    NorthWest = 128
+
+
 class Blending:
     def __init__(
         self,
         min_section: int,
         max_section: int,
         heights: BlendingHeights | None,
-        version: int | None = None
+        version: int | None = None,
+        neighbours: BlendingNeighbours = BlendingNeighbours(255),
     ) -> None:
         self.min_section = min_section
         self.max_section = max_section
         self.heights: BlendingHeights | None = heights
         self.version = version
+        self.neighbours = neighbours
