@@ -45,6 +45,31 @@ if TYPE_CHECKING:
     from amulet.api.wrapper import Translator
 
 
+def get_blending_version(game_version: tuple[int, ...]) -> int:
+    if game_version >= (1, 26) and game_version[0] == 1:
+        # Convert 1.26+ -> 26
+        game_version = game_version[1:]
+
+    if game_version >= (26, 40):
+        return 10
+    elif game_version >= (26, 30):
+        return 9
+    elif game_version >= (1, 21, 100):
+        return 8
+    elif game_version >= (1, 21, 60):
+        return 7
+    elif game_version >= (1, 21, 50):
+        return 6
+    elif game_version >= (1, 20, 30):
+        return 5
+    elif game_version >= (1, 20):
+        return 4
+    elif game_version >= (1, 19):
+        return 3
+    else:
+        return 0
+
+
 class BaseLevelDBInterface(Interface):
     chunk_version: int = None
 
@@ -334,30 +359,9 @@ class BaseLevelDBInterface(Interface):
 
         # Init BlendingData. Without this, the game assumes a blending height of -64 leading to artifacts.
         game_version = max_world_version[1]
-        if game_version >= (1, 26) and game_version[0] == 1:
-            # Convert 1.26+ -> 26
-            game_version = game_version[1:]
-
-        if game_version >= (1, 18, 30):
-            if game_version >= (26, 40):
-                no_blending = b"\x00\x0a"
-            elif game_version >= (26, 30):
-                no_blending = b"\x00\x09"
-            elif game_version >= (1, 21, 100):
-                no_blending = b"\x00\x08"
-            elif game_version >= (1, 21, 60):
-                no_blending = b"\x00\x07"
-            elif game_version >= (1, 21, 50):
-                no_blending = b"\x00\x06"
-            elif game_version >= (1, 20, 30):
-                no_blending = b"\x00\x05"
-            elif game_version >= (1, 20):
-                no_blending = b"\x00\x04"
-            elif game_version >= (1, 19):
-                no_blending = b"\x00\x03"
-            else:
-                no_blending = b"\x00\x00"
-            chunk_data.setdefault(b"@", no_blending)
+        if game_version >= (1, 18, 30) and b"@" not in chunk_data:
+            blend_version = get_blending_version(game_version)
+            chunk_data[b"@"] = bytes([0, blend_version])
 
         return chunk_data
 
