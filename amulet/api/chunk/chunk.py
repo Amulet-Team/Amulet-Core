@@ -16,6 +16,7 @@ from amulet.api.chunk import (
     BlockEntityDict,
     EntityList,
 )
+from amulet.api.chunk.biomes import Biomes3D
 from amulet.api.entity import Entity
 from amulet.api.data_types import ChunkCoordinates, VersionIdentifierType
 from amulet.api.history.changeable import Changeable
@@ -93,7 +94,7 @@ class Chunk(Changeable):
         self = cls(*chunk_data[:2])
         (
             self.blocks,
-            biomes,
+            self._biomes,
             self.entities,
             self.block_entities,
             self.status,
@@ -101,8 +102,6 @@ class Chunk(Changeable):
             self._native_entities,
             self._native_version,
         ) = chunk_data[3:]
-
-        self._biomes = biomes
 
         self._changed_time = chunk_data[2]
         self._block_palette = block_palette
@@ -261,7 +260,9 @@ class Chunk(Changeable):
         return self._biomes
 
     @biomes.setter
-    def biomes(self, value: Union[Biomes, Dict[int, numpy.ndarray]]):
+    def biomes(
+        self, value: Biomes | numpy.ndarray | dict[int, numpy.ndarray] | Biomes3D
+    ):
         self._biomes = Biomes(value)
 
     @property
@@ -317,11 +318,17 @@ class Chunk(Changeable):
                 )
                 if self.biomes.dimension == BiomesShape.Shape2D:
                     self.biomes = biome_lut[self.biomes]
-                elif self.biomes.dimension == BiomesShape.Shape3D:
-                    self.biomes = {
-                        sy: biome_lut[self.biomes.get_section(sy)]
-                        for sy in self.biomes.sections
-                    }
+                elif self.biomes.dimension in (
+                    BiomesShape.Shape3D,
+                    BiomesShape.Shape3DOther,
+                ):
+                    self.biomes = Biomes3D(
+                        {
+                            sy: biome_lut[self.biomes.get_section(sy)]
+                            for sy in self.biomes.sections
+                        },
+                        self.biomes.section_shape,
+                    )
 
             self.__biome_palette = new_biome_palette
 

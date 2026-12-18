@@ -1,5 +1,7 @@
 from __future__ import annotations
 from typing import Tuple, Dict, Optional
+from math import prod
+
 import numpy
 
 from amulet_nbt import (
@@ -14,6 +16,7 @@ from amulet_nbt import (
 )
 
 from amulet.api.chunk import Chunk
+from amulet.api.chunk.biomes import Biomes3D
 from amulet.api.registry import BiomeManager
 from amulet.api.data_types import AnyNDArray, BiomeType
 from amulet.utils.world_utils import (
@@ -68,6 +71,7 @@ class Anvil2844Interface(ParentInterface):
     Structures: ChunkPathType = ("region", [("structures", CompoundTag)], CompoundTag)
     yPos: ChunkPathType = ("region", [("yPos", IntTag)], IntTag)
     Biomes = None
+    BiomesSectionShape = (4, 4, 4)
 
     # Changed attributes not listed on the wiki
     xPos: ChunkPathType = ("region", [("xPos", IntTag)], IntTag)
@@ -122,18 +126,18 @@ class Anvil2844Interface(ParentInterface):
         if data is None:
             # case 1: palette contains one value and data does not exist (undefined zero array)
             # TODO: in the new biome system just leave this as the number
-            return numpy.zeros((4, 4, 4), numpy.uint32)
+            return numpy.zeros(self.BiomesSectionShape, numpy.uint32)
         elif isinstance(data, LongArrayTag):
             # case 2: palette contains values and data is an index array
             return numpy.transpose(
                 decode_long_array(
                     data.np_array,
-                    4**3,
+                    prod(self.BiomesSectionShape),
                     max(1, (palette_size - 1).bit_length()),
                     dense=self.LongArrayDense,
                 )
                 .astype(numpy.uint32)
-                .reshape((4, 4, 4)),
+                .reshape(self.BiomesSectionShape),
                 (2, 0, 1),
             )
         else:
@@ -167,7 +171,7 @@ class Anvil2844Interface(ParentInterface):
                 )
                 biomes[cy] = lut[arr].astype(numpy.uint32)
 
-        chunk.biomes = biomes
+        chunk.biomes = Biomes3D(biomes, self.BiomesSectionShape)
         chunk.biome_palette = palette
 
     def _decode_block_ticks(
@@ -245,7 +249,7 @@ class Anvil2844Interface(ParentInterface):
     ):
         sections = self._get_encode_sections(data, floor_cy, height_cy)
         ceil_cy = floor_cy + height_cy
-        chunk.biomes.convert_to_3d()
+        chunk.biomes.convert_to_3d(self.BiomesSectionShape)
         for cy in chunk.biomes.sections:
             if floor_cy <= cy < ceil_cy:
                 self._encode_biome_section(chunk, sections, cy)

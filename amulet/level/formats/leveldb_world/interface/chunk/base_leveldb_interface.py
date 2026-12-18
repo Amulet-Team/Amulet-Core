@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Tuple, Dict, List, Union, Iterable, Optional, TYPE_CHECKING, Any
 import struct
-import logging
 
 import numpy
 from amulet_nbt import (
@@ -21,6 +20,7 @@ from amulet_nbt import (
 import amulet
 from amulet.api.block import Block
 from amulet.api.chunk import Chunk, StatusFormats
+from amulet.api.chunk.biomes import Biomes3D
 
 from amulet.utils.numpy_helpers import brute_sort_objects
 from amulet.utils.world_utils import fast_unique, from_nibble_array
@@ -43,11 +43,6 @@ if TYPE_CHECKING:
     from amulet.api.entity import Entity
     from amulet.api.chunk.blocks import Blocks
     from amulet.api.wrapper import Translator
-
-log = logging.getLogger(__name__)
-
-# This is here to scale a 4x array to a 16x array. This can be removed when we natively support 16x array
-_scale_grid = tuple(numpy.meshgrid(*[numpy.arange(16) // 4] * 3, indexing="ij"))
 
 
 class BaseLevelDBInterface(Interface):
@@ -187,7 +182,7 @@ class BaseLevelDBInterface(Interface):
                 chunk_data[b"+"], bounds[0] >> 4
             )
             chunk.misc["height"] = height
-            chunk.biomes = biome
+            chunk.biomes = Biomes3D(biome, (16, 16, 16))
         elif b"\x2d" in chunk_data:
             d2d = chunk_data[b"\x2d"]
             height, biome = (
@@ -611,7 +606,6 @@ class BaseLevelDBInterface(Interface):
     ) -> Tuple[numpy.ndarray, Dict[int, numpy.ndarray]]:
         # The 3D biome format consists of 25 16x arrays with the first array corresponding to the lowest sub-chunk in the world
         #  This is -64 in the overworld and 0 in the nether and end
-        # TODO: make this support the full 16x
         heightmap, data = (
             numpy.frombuffer(data[:512], "<i2").reshape((16, 16)),
             data[512:],
@@ -622,10 +616,8 @@ class BaseLevelDBInterface(Interface):
             data, bits_per_value, arr = self._decode_packed_array(data)
             if bits_per_value == 0:
                 value, data = struct.unpack(f"<I", data[:4])[0], data[4:]
-                # TODO: when the new biome system supports ints just return the value
-                biomes[cy] = numpy.full((4, 4, 4), value, dtype=numpy.uint32)
+                biomes[cy] = numpy.full((16, 16, 16), value, dtype=numpy.uint32)
             elif bits_per_value > 0:
-                arr = arr[::4, ::4, ::4]
                 palette_len, data = struct.unpack("<I", data[:4])[0], data[4:]
                 biomes[cy] = numpy.frombuffer(data, "<i4", palette_len)[arr].astype(
                     numpy.uint32
@@ -645,7 +637,7 @@ class BaseLevelDBInterface(Interface):
         self, chunk: Chunk, floor_cy: int, ceil_cy: int
     ) -> bytes:
         d2d: List[bytes] = [self._encode_height(chunk)]
-        chunk.biomes.convert_to_3d()
+        chunk.biomes.convert_to_3d((16, 16, 16))
         # at least one biome array needs to be defined
         # all biome arrays below the highest biome array must be populated.
         highest = next(
@@ -662,8 +654,8 @@ class BaseLevelDBInterface(Interface):
                         numpy.repeat(
                             # get the array for the sub-chunk above and get the lowest slice
                             chunk.biomes.get_section(cy + 1)[:, :1, :],
-                            4,  # Repeat this slice 4 times in the first axis
-                            1,  # TODO: When biome editing supports 16x this will need to be changed.
+                            16,  # Repeat this slice 4 times in the first axis
+                            1,
                         ),
                     )
 
@@ -674,11 +666,7 @@ class BaseLevelDBInterface(Interface):
                 if len(palette) == 1:
                     d2d.append(b"\x01")
                 else:
-                    d2d.append(
-                        self._encode_packed_array(
-                            arr_uniq.reshape(arr.shape)[_scale_grid]
-                        )
-                    )
+                    d2d.append(self._encode_packed_array(arr_uniq.reshape(arr.shape)))
                     d2d.append(struct.pack("<I", len(palette)))
                 d2d.append(palette.astype("<i4").tobytes())
             else:
@@ -704,6 +692,7 @@ class BaseLevelDBInterface(Interface):
                 compressed=False,
                 count=palette_len,
                 little_endian=True,
+                string_decoder=utf8_escape_decoder,
                 read_context=read_context,
             )
             data = data[read_context.offset :]

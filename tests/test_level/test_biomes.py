@@ -60,6 +60,7 @@ class BiomeTestCase(unittest.TestCase):
 
         # Convert to 3D 16x
         biomes.convert_to_3d((16, 16, 16))
+        self.assertIs(biomes.dimension, BiomesShape.Shape3DOther)
         numpy.testing.assert_array_equal(
             biomes[:, :, :],
             numpy.kron(
