@@ -387,7 +387,7 @@ class Chunk(Changeable):
     def blending(self) -> Blending | None:
         return self._blending
 
-    @blending.settter
+    @blending.setter
     def blending(self, blending: Blending | None) -> None:
         self._blending = blending
 
