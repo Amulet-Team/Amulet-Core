@@ -17,6 +17,7 @@ from amulet.api.chunk import (
     EntityList,
 )
 from amulet.api.chunk.biomes import Biomes3D
+from amulet.api.chunk.blending import Blending
 from amulet.api.entity import Entity
 from amulet.api.data_types import ChunkCoordinates, VersionIdentifierType
 from amulet.api.history.changeable import Changeable
@@ -45,6 +46,7 @@ class Chunk(Changeable):
         self._entities = EntityList()
         self._block_entities = BlockEntityDict()
         self._status = Status()
+        self._blending: Blending | None = None
         self._misc = {}  # all entries that are not important enough to get an attribute
 
         # TODO: remove these variables. They are temporary until the translator supports entities
@@ -380,6 +382,14 @@ class Chunk(Changeable):
     @status.setter
     def status(self, value: Union[float, int, str]):
         self._status.value = value
+
+    @property
+    def blending(self) -> Blending | None:
+        return self._blending
+
+    @blending.settter
+    def blending(self, blending: Blending | None) -> None:
+        self._blending = blending
 
     @property
     def misc(self) -> dict:
