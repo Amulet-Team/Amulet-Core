@@ -88,7 +88,9 @@ class BaseLevelDBInterface(Interface):
             "entity_coord_format": [EntityCoordType.Pos_list_float],
             "terrain": ["30array", "2farray", "2f1palette", "2fnpalette"],
         }
-        self._features = {key: None for key in self._feature_options.keys()}
+        self._features: dict[str, Any] = {
+            key: None for key in self._feature_options.keys()
+        }
 
     def _set_feature(self, feature: str, option: Any):
         assert feature in self._feature_options, f"{feature} is not a valid feature."
