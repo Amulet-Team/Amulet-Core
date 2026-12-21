@@ -10,6 +10,7 @@ from amulet_nbt import (
     ByteTag,
     IntTag,
     LongTag,
+    DoubleTag,
     LongArrayTag,
     StringTag,
     AnyNBT,
@@ -17,6 +18,7 @@ from amulet_nbt import (
 
 from amulet.api.chunk import Chunk
 from amulet.api.chunk.biomes import Biomes3D
+from amulet.api.chunk.blending import Blending, BlendingNeighbours, BlendingHeights
 from amulet.api.registry import BiomeManager
 from amulet.api.data_types import AnyNDArray, BiomeType
 from amulet.utils.world_utils import (
@@ -72,6 +74,7 @@ class Anvil2844Interface(ParentInterface):
     yPos: ChunkPathType = ("region", [("yPos", IntTag)], IntTag)
     Biomes = None
     BiomesSectionShape = (4, 4, 4)
+    BlendingData = ("region", [("blending_data", CompoundTag)], CompoundTag)
 
     # Changed attributes not listed on the wiki
     xPos: ChunkPathType = ("region", [("xPos", IntTag)], IntTag)
@@ -84,6 +87,8 @@ class Anvil2844Interface(ParentInterface):
 
     def __init__(self):
         super().__init__()
+        self._register_decoder(self._decode_blending)
+        self._register_encoder(self._encode_blending)
         self._register_post_encoder(self._post_encode_remove_old_level)
 
     @staticmethod
@@ -190,6 +195,39 @@ class Anvil2844Interface(ParentInterface):
             )
         )
 
+    def _decode_blending(
+        self, chunk: Chunk, data: ChunkDataType, floor_cy: int, height_cy: int
+    ) -> None:
+        blending_tag = self.get_layer_obj(data, self.BlendingData, pop_last=True)
+        heights_tag = blending_tag.get("heights")
+        if isinstance(heights_tag, ListTag):
+            heights = BlendingHeights()
+            heights.nne = heights_tag[0].py_float
+            heights.n = heights_tag[1].py_float
+            heights.nnw = heights_tag[2].py_float
+            heights.nw = heights_tag[3].py_float
+            heights.wnw = heights_tag[4].py_float
+            heights.w = heights_tag[5].py_float
+            heights.wsw = heights_tag[6].py_float
+            heights.sw = heights_tag[7].py_float
+            heights.ssw = heights_tag[8].py_float
+            heights.s = heights_tag[9].py_float
+            heights.sse = heights_tag[10].py_float
+            heights.se = heights_tag[11].py_float
+            heights.ese = heights_tag[12].py_float
+            heights.e = heights_tag[13].py_float
+            heights.ene = heights_tag[14].py_float
+            heights.ne = heights_tag[15].py_float
+        else:
+            heights = None
+        chunk.blending = Blending(
+            blending_tag["min_section"].py_int,
+            blending_tag["max_section"].py_int,
+            heights,
+            None,
+            BlendingNeighbours(0),
+        )
+
     def _encode_coords(
         self, chunk: Chunk, data: ChunkDataType, floor_cy: int, height_cy: int
     ):
@@ -268,6 +306,45 @@ class Anvil2844Interface(ParentInterface):
             data,
             self.LiquidTicks,
             self._encode_ticks(chunk.misc.get("fluid_ticks", {})),
+        )
+
+    def _encode_blending(
+        self, chunk: Chunk, data: ChunkDataType, floor_cy: int, height_cy: int
+    ):
+        blending_tag = CompoundTag()
+        blending = chunk.blending
+        if blending is None:
+            blending_tag["min_section"] = IntTag(floor_cy // 16)
+            blending_tag["max_section"] = IntTag((floor_cy + height_cy) // 16)
+        else:
+            blending_tag["min_section"] = IntTag(blending.min_section)
+            blending_tag["max_section"] = IntTag(blending.max_section)
+            heights = blending.heights
+            if heights is not None:
+                blending_tag["heights"] = ListTag(
+                    [
+                        DoubleTag(heights.nne),
+                        DoubleTag(heights.n),
+                        DoubleTag(heights.nnw),
+                        DoubleTag(heights.nw),
+                        DoubleTag(heights.wnw),
+                        DoubleTag(heights.w),
+                        DoubleTag(heights.wsw),
+                        DoubleTag(heights.sw),
+                        DoubleTag(heights.ssw),
+                        DoubleTag(heights.s),
+                        DoubleTag(heights.sse),
+                        DoubleTag(heights.se),
+                        DoubleTag(heights.ese),
+                        DoubleTag(heights.e),
+                        DoubleTag(heights.ene),
+                        DoubleTag(heights.ne),
+                    ]
+                )
+        self.set_layer_obj(
+            data,
+            self.BlendingData,
+            blending_tag,
         )
 
     def _post_encode_remove_old_level(
