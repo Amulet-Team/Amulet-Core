@@ -21,6 +21,7 @@ import amulet
 from amulet.api.block import Block
 from amulet.api.chunk import Chunk, StatusFormats
 from amulet.api.chunk.biomes import Biomes3D
+from amulet.api.chunk.blending import Blending, BlendingHeights, BlendingNeighbours
 
 from amulet.utils.numpy_helpers import brute_sort_objects
 from amulet.utils.world_utils import fast_unique, from_nibble_array
@@ -259,6 +260,44 @@ class BaseLevelDBInterface(Interface):
                     chunk._native_version = ("bedrock", (0, 0, 0))
                 chunk_data.entity_actor.clear()
 
+        blending_data = chunk_data.pop(b"@", None)
+        if blending_data is not None:
+            if len(blending_data) < 2:
+                raise RuntimeError("Expected blending to be at least 2 bytes")
+            has_blending = blending_data[0]
+            blend_version = blending_data[1]
+            if has_blending:
+                blend_heights = BlendingHeights()
+                (
+                    blend_heights.nne,
+                    blend_heights.n,
+                    blend_heights.nnw,
+                    blend_heights.nw,
+                    blend_heights.wnw,
+                    blend_heights.w,
+                    blend_heights.wsw,
+                    blend_heights.sw,
+                    blend_heights.ssw,
+                    blend_heights.s,
+                    blend_heights.sse,
+                    blend_heights.se,
+                    blend_heights.ese,
+                    blend_heights.e,
+                    blend_heights.ene,
+                    blend_heights.ne,
+                ) = struct.unpack("<16h", blending_data[2:34])
+                blend_neighbours = BlendingNeighbours(blending_data[34])
+            else:
+                blend_heights = None
+                blend_neighbours = BlendingNeighbours(255)
+            chunk.blending = Blending(
+                bounds[0] // 16,
+                bounds[1] // 16,
+                blend_heights,
+                blend_version,
+                blend_neighbours,
+            )
+
         return chunk, chunk_palette
 
     def encode(
@@ -359,11 +398,44 @@ class BaseLevelDBInterface(Interface):
                 except:
                     pass
 
-        # Init BlendingData. Without this, the game assumes a blending height of -64 leading to artifacts.
         game_version = max_world_version[1]
-        if game_version >= (1, 18, 30) and b"@" not in chunk_data:
-            blend_version = get_blending_version(game_version)
-            chunk_data[b"@"] = bytes([0, blend_version])
+        if game_version >= (1, 18, 30):
+            blending = chunk.blending
+
+            if blending is None:
+                blend_version = get_blending_version(game_version)
+                chunk_data[b"@"] = bytes([0, blend_version])
+            else:
+                blend_version = blending.version
+                if blend_version is None:
+                    blend_version = get_blending_version(game_version)
+                blend_heights = blending.heights
+                if blend_heights is None:
+                    chunk_data[b"@"] = bytes([0, blend_version])
+                else:
+                    chunk_data[b"@"] = (
+                        bytes([1, blend_version])
+                        + struct.pack(
+                            "<16h",
+                            blend_heights.nne,
+                            blend_heights.n,
+                            blend_heights.nnw,
+                            blend_heights.nw,
+                            blend_heights.wnw,
+                            blend_heights.w,
+                            blend_heights.wsw,
+                            blend_heights.sw,
+                            blend_heights.ssw,
+                            blend_heights.s,
+                            blend_heights.sse,
+                            blend_heights.se,
+                            blend_heights.ese,
+                            blend_heights.e,
+                            blend_heights.ene,
+                            blend_heights.ne,
+                        )
+                        + bytes([blending.neighbours])
+                    )
 
         return chunk_data
 
