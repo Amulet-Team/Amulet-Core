@@ -1,26 +1,29 @@
 from enum import IntFlag
+import sys
+
+MaxPyFloat = sys.float_info.max
 
 
 class BlendingHeights:
     """The height values to blend new terrain to."""
 
     def __init__(self) -> None:
-        self.n: float = 64.0
-        self.nne: float = 64.0
-        self.ne: float = 64.0
-        self.ene: float = 64.0
-        self.e: float = 64.0
-        self.ese: float = 64.0
-        self.se: float = 64.0
-        self.sse: float = 64.0
-        self.s: float = 64.0
-        self.ssw: float = 64.0
-        self.sw: float = 64.0
-        self.wsw: float = 64.0
-        self.w: float = 64.0
-        self.wnw: float = 64.0
-        self.nw: float = 64.0
-        self.nnw: float = 64.0
+        self.n: float = MaxPyFloat
+        self.nne: float = MaxPyFloat
+        self.ne: float = MaxPyFloat
+        self.ene: float = MaxPyFloat
+        self.e: float = MaxPyFloat
+        self.ese: float = MaxPyFloat
+        self.se: float = MaxPyFloat
+        self.sse: float = MaxPyFloat
+        self.s: float = MaxPyFloat
+        self.ssw: float = MaxPyFloat
+        self.sw: float = MaxPyFloat
+        self.wsw: float = MaxPyFloat
+        self.w: float = MaxPyFloat
+        self.wnw: float = MaxPyFloat
+        self.nw: float = MaxPyFloat
+        self.nnw: float = MaxPyFloat
 
 
 class BlendingNeighbours(IntFlag):
