@@ -3,8 +3,8 @@ from __future__ import annotations
 from amulet_nbt import ListTag, FloatTag
 
 from .anvil_2844 import MaxFloat32, MaxPyFloat
-from .anvil_3463 import (
-    Anvil3463Interface as ParentInterface,
+from .anvil_5006 import (
+    Anvil5006Interface as ParentInterface,
 )
 
 
