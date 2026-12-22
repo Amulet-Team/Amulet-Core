@@ -21,7 +21,12 @@ import amulet
 from amulet.api.block import Block
 from amulet.api.chunk import Chunk, StatusFormats
 from amulet.api.chunk.biomes import Biomes3D
-from amulet.api.chunk.blending import Blending, BlendingHeights, BlendingNeighbours
+from amulet.api.chunk.blending import (
+    Blending,
+    BlendingHeights,
+    BlendingNeighbours,
+    MaxPyFloat,
+)
 
 from amulet.utils.numpy_helpers import brute_sort_objects
 from amulet.utils.world_utils import fast_unique, from_nibble_array
@@ -44,6 +49,10 @@ if TYPE_CHECKING:
     from amulet.api.entity import Entity
     from amulet.api.chunk.blocks import Blocks
     from amulet.api.wrapper import Translator
+
+
+MinInt16 = -(2**15)
+MaxInt16 = 2**15 - 1
 
 
 def get_blending_version(game_version: tuple[int, ...]) -> int:
@@ -293,7 +302,10 @@ class BaseLevelDBInterface(Interface):
                     blend_heights.e,
                     blend_heights.ene,
                     blend_heights.ne,
-                ) = struct.unpack("<16h", blending_data[2:34])
+                ) = [
+                    MaxPyFloat if val == MaxInt16 else val
+                    for val in struct.unpack("<16h", blending_data[2:34])
+                ]
                 blend_neighbours = BlendingNeighbours(blending_data[34])
             else:
                 blend_heights = None
@@ -425,22 +437,31 @@ class BaseLevelDBInterface(Interface):
                         bytes([1, blend_version])
                         + struct.pack(
                             "<16h",
-                            blend_heights.nne,
-                            blend_heights.n,
-                            blend_heights.nnw,
-                            blend_heights.nw,
-                            blend_heights.wnw,
-                            blend_heights.w,
-                            blend_heights.wsw,
-                            blend_heights.sw,
-                            blend_heights.ssw,
-                            blend_heights.s,
-                            blend_heights.sse,
-                            blend_heights.se,
-                            blend_heights.ese,
-                            blend_heights.e,
-                            blend_heights.ene,
-                            blend_heights.ne,
+                            *[
+                                (
+                                    MaxInt16
+                                    if val == MaxPyFloat
+                                    else int(max(MinInt16, min(val, MaxInt16)))
+                                )
+                                for val in [
+                                    blend_heights.nne,
+                                    blend_heights.n,
+                                    blend_heights.nnw,
+                                    blend_heights.nw,
+                                    blend_heights.wnw,
+                                    blend_heights.w,
+                                    blend_heights.wsw,
+                                    blend_heights.sw,
+                                    blend_heights.ssw,
+                                    blend_heights.s,
+                                    blend_heights.sse,
+                                    blend_heights.se,
+                                    blend_heights.ese,
+                                    blend_heights.e,
+                                    blend_heights.ene,
+                                    blend_heights.ne,
+                                ]
+                            ],
                         )
                         + bytes([blending.neighbours])
                     )
