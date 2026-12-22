@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import Tuple, Dict, Optional
 from math import prod
+import sys
 
 import numpy
 
@@ -10,6 +11,7 @@ from amulet_nbt import (
     ByteTag,
     IntTag,
     LongTag,
+    FloatTag,
     DoubleTag,
     LongArrayTag,
     StringTag,
@@ -33,6 +35,10 @@ from .base_anvil_interface import (
 from .anvil_2709 import (
     Anvil2709Interface as ParentInterface,
 )
+
+MaxPyFloat = sys.float_info.max
+MaxFloat32 = numpy.finfo(numpy.float32).max
+MaxFloat64 = numpy.finfo(numpy.float64).max
 
 
 class Anvil2844Interface(ParentInterface):
@@ -201,23 +207,38 @@ class Anvil2844Interface(ParentInterface):
         blending_tag = self.get_layer_obj(data, self.BlendingData, pop_last=True)
         heights_tag = blending_tag.get("heights")
         if isinstance(heights_tag, ListTag):
+
+            def unpack_float(tag: AnyNBT) -> float:
+                if isinstance(tag, FloatTag):
+                    val = tag.py_float
+                    if val == MaxFloat32:
+                        return MaxPyFloat
+                    return val
+                elif isinstance(tag, DoubleTag):
+                    val = tag.py_float
+                    if val == MaxFloat64:
+                        return MaxPyFloat
+                    return val
+                else:
+                    raise TypeError("Expected FloatTag or DoubleTag")
+
             heights = BlendingHeights()
-            heights.nne = heights_tag[0].py_float
-            heights.n = heights_tag[1].py_float
-            heights.nnw = heights_tag[2].py_float
-            heights.nw = heights_tag[3].py_float
-            heights.wnw = heights_tag[4].py_float
-            heights.w = heights_tag[5].py_float
-            heights.wsw = heights_tag[6].py_float
-            heights.sw = heights_tag[7].py_float
-            heights.ssw = heights_tag[8].py_float
-            heights.s = heights_tag[9].py_float
-            heights.sse = heights_tag[10].py_float
-            heights.se = heights_tag[11].py_float
-            heights.ese = heights_tag[12].py_float
-            heights.e = heights_tag[13].py_float
-            heights.ene = heights_tag[14].py_float
-            heights.ne = heights_tag[15].py_float
+            heights.nne = unpack_float(heights_tag[0])
+            heights.n = unpack_float(heights_tag[1])
+            heights.nnw = unpack_float(heights_tag[2])
+            heights.nw = unpack_float(heights_tag[3])
+            heights.wnw = unpack_float(heights_tag[4])
+            heights.w = unpack_float(heights_tag[5])
+            heights.wsw = unpack_float(heights_tag[6])
+            heights.sw = unpack_float(heights_tag[7])
+            heights.ssw = unpack_float(heights_tag[8])
+            heights.s = unpack_float(heights_tag[9])
+            heights.sse = unpack_float(heights_tag[10])
+            heights.se = unpack_float(heights_tag[11])
+            heights.ese = unpack_float(heights_tag[12])
+            heights.e = unpack_float(heights_tag[13])
+            heights.ene = unpack_float(heights_tag[14])
+            heights.ne = unpack_float(heights_tag[15])
         else:
             heights = None
         chunk.blending = Blending(
@@ -308,6 +329,12 @@ class Anvil2844Interface(ParentInterface):
             self._encode_ticks(chunk.misc.get("fluid_ticks", {})),
         )
 
+    @staticmethod
+    def _encode_blending_heights(values: list[float]) -> ListTag:
+        return ListTag(
+            [DoubleTag(MaxFloat64 if val == MaxPyFloat else val) for val in values]
+        )
+
     def _encode_blending(
         self, chunk: Chunk, data: ChunkDataType, floor_cy: int, height_cy: int
     ):
@@ -321,24 +348,24 @@ class Anvil2844Interface(ParentInterface):
             blending_tag["max_section"] = IntTag(blending.max_section)
             heights = blending.heights
             if heights is not None:
-                blending_tag["heights"] = ListTag(
+                blending_tag["heights"] = self._encode_blending_heights(
                     [
-                        DoubleTag(heights.nne),
-                        DoubleTag(heights.n),
-                        DoubleTag(heights.nnw),
-                        DoubleTag(heights.nw),
-                        DoubleTag(heights.wnw),
-                        DoubleTag(heights.w),
-                        DoubleTag(heights.wsw),
-                        DoubleTag(heights.sw),
-                        DoubleTag(heights.ssw),
-                        DoubleTag(heights.s),
-                        DoubleTag(heights.sse),
-                        DoubleTag(heights.se),
-                        DoubleTag(heights.ese),
-                        DoubleTag(heights.e),
-                        DoubleTag(heights.ene),
-                        DoubleTag(heights.ne),
+                        heights.nne,
+                        heights.n,
+                        heights.nnw,
+                        heights.nw,
+                        heights.wnw,
+                        heights.w,
+                        heights.wsw,
+                        heights.sw,
+                        heights.ssw,
+                        heights.s,
+                        heights.sse,
+                        heights.se,
+                        heights.ese,
+                        heights.e,
+                        heights.ene,
+                        heights.ne,
                     ]
                 )
         self.set_layer_obj(

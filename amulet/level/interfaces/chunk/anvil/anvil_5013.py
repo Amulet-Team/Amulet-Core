@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from amulet.api.chunk import StatusFormats
 
-from .anvil_5006 import (
-    Anvil5006Interface as ParentInterface,
+from .anvil_5009 import (
+    Anvil5009Interface as ParentInterface,
 )
 
 
