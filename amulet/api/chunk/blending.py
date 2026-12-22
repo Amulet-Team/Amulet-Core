@@ -1,4 +1,4 @@
-from enum import IntEnum
+from enum import IntFlag
 
 
 class BlendingHeights:
@@ -23,7 +23,7 @@ class BlendingHeights:
         self.nnw: float = 64.0
 
 
-class BlendingNeighbours(IntEnum):
+class BlendingNeighbours(IntFlag):
     """
     A bit-field tracking if a neighbour chunk exists.
     If the bit is set, the game won't blend in that direction.
