@@ -242,8 +242,8 @@ class Anvil2844Interface(ParentInterface):
         else:
             heights = None
         chunk.blending = Blending(
-            blending_tag["min_section"].py_int,
-            blending_tag["max_section"].py_int,
+            blending_tag.get("min_section", IntTag(floor_cy)).py_int,
+            blending_tag.get("max_section", IntTag(floor_cy + height_cy)).py_int,
             heights,
             None,
             BlendingNeighbours(0),
@@ -341,8 +341,8 @@ class Anvil2844Interface(ParentInterface):
         blending_tag = CompoundTag()
         blending = chunk.blending
         if blending is None:
-            blending_tag["min_section"] = IntTag(floor_cy // 16)
-            blending_tag["max_section"] = IntTag((floor_cy + height_cy) // 16)
+            blending_tag["min_section"] = IntTag(floor_cy)
+            blending_tag["max_section"] = IntTag(floor_cy + height_cy)
         else:
             blending_tag["min_section"] = IntTag(blending.min_section)
             blending_tag["max_section"] = IntTag(blending.max_section)
