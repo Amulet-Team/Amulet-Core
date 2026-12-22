@@ -47,6 +47,12 @@ if TYPE_CHECKING:
 
 
 def get_blending_version(game_version: tuple[int, ...]) -> int:
+    """
+    Get the blending version for the given game verison.
+
+    :param game_version: The game version tuple. Must be at least (1, 18, 30)
+    :return: The blending version.
+    """
     if game_version >= (1, 26) and game_version[0] == 1:
         # Convert 1.26+ -> 26
         game_version = game_version[1:]
@@ -67,8 +73,10 @@ def get_blending_version(game_version: tuple[int, ...]) -> int:
         return 4
     elif game_version >= (1, 19):
         return 3
-    else:
+    elif game_version >= (1, 18, 30):
         return 0
+    else:
+        raise ValueError("game_version must be at least (1, 18, 30)")
 
 
 class BaseLevelDBInterface(Interface):
